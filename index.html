@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tetset – AI website testing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08060f;--bg2:#110d1f;--card:#14102a;--line:#2a2248;--tx:#f1ecff;--mu:#a79cc9;--pu:#a56bff;--pu2:#7c3aed;--ok:#5eead4;--bad:#ff6b8b;--warn:#fbbf24;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7f4ff;--bg2:#ece6fb;--card:#fff;--line:#d9cff5;--tx:#1b1235;--mu:#5d5280;--pu:#7c3aed;--pu2:#6d28d9;--ok:#0f9b87;--bad:#d6335b;--warn:#b7791f;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f7f4ff;--bg2:#ece6fb;--card:#fff;--line:#d9cff5;--tx:#1b1235;--mu:#5d5280;--pu:#7c3aed;--pu2:#6d28d9;--ok:#0f9b87;--bad:#d6335b;--warn:#b7791f;color-scheme:light}
+:root[data-theme="dark"]{--bg:#08060f;--bg2:#110d1f;--card:#14102a;--line:#2a2248;--tx:#f1ecff;--mu:#a79cc9;--pu:#a56bff;--pu2:#7c3aed;--ok:#5eead4;--bad:#ff6b8b;--warn:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3,.logo,.big{font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--pu);outline-offset:3px}
+.mu{color:var(--mu);font-size:14px}.ok{color:var(--ok)}.bad{color:var(--bad)}.pu{color:var(--pu)}.warn{color:var(--warn)}
+#sp{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--pu2),var(--ok));transform:scaleX(0);transform-origin:0 50%;z-index:70}
+#glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--pu2) 22%,transparent),transparent 65%);transform:translate(-50%,-50%);left:-999px;top:0;z-index:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.logo{font-weight:800;font-size:22px;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--tx)}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--pu2),var(--pu));color:#fff;font-style:normal;font-size:16px}
+.logo b{color:var(--pu)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{position:relative;overflow:hidden;font:600 15px Figtree,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:10px 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.p{background:linear-gradient(135deg,var(--pu2),var(--pu));border:0;color:#fff;box-shadow:0 8px 28px -8px var(--pu2)}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.5;cursor:wait}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);pointer-events:none}
+.view{display:none}.view.on{display:block}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--pu) 16%,transparent),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover::before{opacity:1}
+.card h3{font-size:19px;margin-bottom:6px}.card p{color:var(--mu);font-size:15px}
+.ic{color:var(--pu);font-size:22px;margin-bottom:8px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mu);white-space:nowrap}
+.sev-critical{color:var(--bad);border-color:var(--bad)}.sev-high{color:var(--warn);border-color:var(--warn)}.sev-medium{color:var(--pu);border-color:var(--pu)}.sev-low{color:var(--ok);border-color:var(--ok)}
+/* landing */
+.hero{position:relative;min-height:calc(100svh - 60px);display:grid;align-items:center;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,84px);font-weight:800}
+.hero h1 .w{display:inline-block;margin-right:.22em}
+.hero h1 .g{background:linear-gradient(90deg,var(--pu),#e0b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.l{color:var(--mu);max-width:46ch;margin:18px 0 26px;font-size:18px}
+.scanbox{display:flex;gap:8px;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.scanbox input{flex:1;min-width:0;background:none;border:0;color:var(--tx);font:500 16px Figtree,sans-serif;padding:10px 12px}
+.scanbox input:focus{outline:none}.scanbox:focus-within{border-color:var(--pu)}
+.mq{overflow:hidden;border-block:1px solid var(--line);padding:14px 0;background:var(--bg2);position:relative;z-index:1}
+.mq div{display:flex;gap:46px;width:max-content;animation:mq 28s linear infinite;font:800 20px 'Bricolage Grotesque',sans-serif;color:var(--mu)}
+.mq span::before{content:"✦ ";color:var(--pu)}
+@keyframes mq{to{transform:translateX(-50%)}}
+section.s{padding:90px 0;border-top:1px solid var(--line);position:relative;overflow:hidden}
+section h2{font-size:clamp(30px,4.5vw,48px);font-weight:800;max-width:20ch}
+section .lead{color:var(--mu);max-width:56ch;margin:14px 0 34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.prev{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.big{font-size:32px;font-weight:800}
+.steps{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.track{height:4px;background:var(--line);border-radius:9px;margin-bottom:22px;overflow:hidden}.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pu2),var(--ok));transform:scaleX(0);transform-origin:0 50%}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;pointer-events:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;list-style:none}summary::before{content:"✦ ";color:var(--pu)}
+details p{color:var(--mu);margin-top:8px}
+.blink{animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.35}}
+footer{padding:40px 0;color:var(--mu);font-size:14px;border-top:1px solid var(--line)}
+
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mu);font-size:12px;letter-spacing:.14em;text-transform:uppercase;z-index:2;pointer-events:none}
+.cue i{width:20px;height:32px;border:2px solid var(--line);border-radius:12px;position:relative}.cue i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:4px;background:var(--pu);animation:cu 1.6s infinite}
+@keyframes cu{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(12px)}}
+#btt{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:55;width:46px;height:46px;border-radius:50%;padding:0;opacity:0;pointer-events:none;transform:scale(.6)}
+#btt.on{pointer-events:auto}
+nav.top{transition:box-shadow .3s}nav.top.sc{box-shadow:0 10px 30px -14px var(--pu2)}
+.sec-n{display:inline-block;color:var(--pu);font:600 13px Figtree;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.mq div{will-change:transform}
+/* app */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:calc(100svh - 60px)}
+.side{border-right:1px solid var(--line);padding:16px 12px;background:var(--bg2);position:sticky;top:calc(60px + env(safe-area-inset-top,0px));height:calc(100svh - 60px);overflow:auto}
+.side h4{font:600 12px Figtree;color:var(--mu);margin:14px 10px 6px}
+.nb{all:unset;box-sizing:border-box;display:flex;gap:10px;width:100%;padding:9px 12px;border-radius:10px;cursor:pointer;color:var(--mu);font-size:15px}
+.nb:hover{background:var(--card);color:var(--tx)}.nb.on{background:var(--card);color:var(--pu);box-shadow:inset 0 0 0 1px var(--line)}
+.nb:focus-visible{outline:2px solid var(--pu)}
+.pro{margin:16px 4px 6px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--pu2),var(--pu))}
+.main{padding:22px 22px 80px;min-width:0}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.main h2{font-size:clamp(28px,4vw,38px);font-weight:800}
+.g2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
+.g1{margin-top:14px}
+.ring{position:relative;width:150px;height:150px;margin:6px auto 14px}.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 38px 'Bricolage Grotesque',sans-serif}
+canvas.ch{width:100%;height:210px;display:block;border-radius:12px;background:var(--bg2)}
+.li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li:last-child{border-bottom:0}.li.t{cursor:pointer}.li.done span:first-child{text-decoration:line-through;opacity:.55}
+.term{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px/1.7 ui-monospace,Menlo,monospace;color:var(--ok);min-height:190px;max-height:260px;overflow:auto}
+textarea{width:100%;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:15px Figtree;min-height:90px;resize:vertical}
+.flow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
+.node{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:14px 18px;min-width:120px;text-align:center}
+.node.act{border-color:var(--pu);box-shadow:0 0 0 3px color-mix(in srgb,var(--pu) 30%,transparent)}.node.pass{border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{cursor:pointer;background:none;color:var(--mu);font:500 14px Figtree;padding:6px 12px;border-radius:99px;border:1px solid var(--line)}.chip.on{background:var(--pu2);color:#fff;border-color:var(--pu2)}
+.f{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--bg2);overflow:hidden}
+.f button{all:unset;box-sizing:border-box;width:100%;padding:13px 16px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.f button span:nth-child(2){flex:1}.f .d{display:none;padding:0 16px 14px;color:var(--mu);font-size:15px}.f.open .d{display:block}
+.dev{margin:12px auto 0;border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:20px;text-align:center;width:100%;max-width:100%;transition:none}
+.cmp{position:relative;height:230px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+.pg{position:absolute;inset:0;padding:18px}.pg .b{height:14px;border-radius:6px;background:var(--line);margin-bottom:10px}
+.pg.cur{clip-path:inset(0 0 0 50%);background:var(--card)}
+.df{position:absolute;border:2px solid var(--bad);border-radius:6px;background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.msgs{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:360px;overflow:auto;margin-bottom:12px}
+.m{max-width:85%;padding:10px 14px;border-radius:14px;font-size:15px}.m.u{align-self:flex-end;background:var(--pu2);color:#fff}.m.a{background:var(--bg2);border:1px solid var(--line)}
+.tg{width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;border:0;flex:none}.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}.tg.on{background:var(--pu2)}.tg.on::after{transform:translateX(18px)}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:80}
+.toast{background:var(--card);border:1px solid var(--pu);border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#menu{display:none}
+@media(max-width:860px){.hero .wrap,.g2{grid-template-columns:1fr}.hero{min-height:auto;padding:50px 0 220px}.app{grid-template-columns:1fr}body.inapp #menu{display:inline-block}.links,.who{display:none}
+.side{position:fixed;z-index:45;top:calc(60px + env(safe-area-inset-top,0px));left:0;width:270px;transform:translateX(-105%);transition:transform .3s;height:calc(100svh - 60px)}.side.open{transform:none}}
+@media(prefers-reduced-motion:reduce){.mq div,.blink{animation:none}}
+.lg{width:32px;height:32px;flex:none;filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--pu2) 55%,transparent))}.logo b{background:linear-gradient(90deg,var(--pu),#e0b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:2px}.links a{color:var(--mu);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:8px}.links a:hover{color:var(--tx);background:var(--card)}
+body.inapp .links{display:none}#alerts{display:none}body.inapp #alerts{display:inline-block}section.s{scroll-margin-top:60px}
+.authw{min-height:calc(100svh - 60px);display:grid;place-items:center;padding:40px 20px;position:relative;z-index:1}.authc{width:100%;max-width:420px}
+label{display:block;font-size:13px;color:var(--mu);margin:12px 0 4px}.fi{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:11px 12px;font:16px Figtree,sans-serif}.fi:focus{outline:none;border-color:var(--pu)}
+</style></head>
+<body>
+<div id="sp"></div><div id="glow"></div><div id="toasts" aria-live="polite"></div>
+<nav class="top"><div class="wrap">
+<div class="row"><button class="btn" id="menu" aria-label="Open menu">Menu</button><a class="logo" href="#home"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d09bff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="M20 2l15 8.5v19L20 38 5 29.5v-19z" fill="url(#lgg)"/><path d="M12 14h16M20 14v13" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/><circle cx="29" cy="28" r="5" fill="#5eead4"/><path d="M26.7 28l1.7 1.7 3-3.4" stroke="#08060f" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tet<b>set</b></a></div>
+<div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#insights">Insights</a><a href="#faq">FAQ</a></div>
+<div class="row"><button class="btn" id="theme">Theme</button><button class="btn" id="alerts">Alerts 4</button><span class="row" id="acct"></span></div>
+</div></nav>
+
+<main id="home" class="view on">
+<header class="hero"><canvas id="gl" aria-hidden="true"></canvas>
+<div class="wrap"><div>
+<h1 id="h1">Ship websites that work <span class="g">flawlessly.</span></h1>
+<p class="l">Paste a link. Tetset finds broken links, security holes, slow pages and accessibility errors, then tells you how to fix each one.</p>
+<form class="scanbox" id="heroForm"><input id="heroUrl" inputmode="url" placeholder="https://your-site.com" aria-label="Website address"><button class="btn p" type="submit">Scan site</button></form>
+<p class="mu" style="margin-top:10px">Scroll down. The orb, charts and cards react as you move.</p>
+</div><div></div></div></header>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<section class="s" id="features"><div class="wrap"><h2>Everything you need to ship with confidence.</h2><p class="lead">Sixteen tools in one workspace. Log in to open any of them in your dashboard.</p>
+<div class="grid" id="feat"></div></div></section>
+
+
+<section class="s" id="how"><div class="wrap"><h2>Four steps. One smooth workflow.</h2><p class="lead">The bar fills as you scroll through the steps.</p>
+<div class="track"><i id="trk"></i></div>
+<div class="steps" id="steps"></div></div></section>
+
+<section class="s" id="insights"><div class="blob" id="b1" style="width:300px;height:300px;background:var(--pu2);left:-80px;top:20px"></div><div class="blob" id="b2" style="width:260px;height:260px;background:var(--ok);right:-60px;bottom:0"></div>
+<div class="wrap"><h2>Make quality visible.</h2><p class="lead">Backgrounds drift at different speeds while insights rise into view.</p>
+<div class="grid" id="ins">
+<div class="card"><div class="ic">✦</div><h3>Release readiness</h3><p>Your confidence score for this release.</p><div class="bar" style="margin-top:12px"><i data-w="91"></i></div></div>
+<div class="card"><div class="ic">ϟ</div><h3>Performance trends</h3><p>Page speed against last month.</p><div class="big ok" data-t="+12.4%" style="margin-top:8px"></div></div>
+<div class="card"><div class="ic">⚑</div><h3>Smart bug triage</h3><p>Risks sorted by impact.</p><div class="bad blink" style="margin-top:12px">● 2 critical signals</div></div>
+</div></div></section>
+
+<section class="s" id="faq"><div class="wrap"><h2>Curious? Here are answers.</h2><div style="margin-top:28px;max-width:760px">
+<details><summary>What does Tetset check?</summary><p>Security, performance, accessibility, SEO, links and forms.</p></details>
+<details><summary>Do I need an account?</summary><p>Yes. Browsing the homepage is open, but the dashboard needs a free account.</p></details><details><summary>What is the Owner dashboard?</summary><p>Owners run the Tetset platform: users, revenue, scans and system health. Everyone else gets the User dashboard for testing their own sites.</p></details><details><summary>Is this a real scanner?</summary><p>No. This preview runs on simulated data. A real scanner needs a server-side crawler.</p></details>
+<details><summary>Can I use it on mobile?</summary><p>Yes. The layout adapts and the sidebar becomes a slide-out menu.</p></details>
+<details><summary>Does it have dark mode?</summary><p>Yes. Use the Theme button at the top.</p></details></div>
+<div style="text-align:center;margin-top:70px"><h2 style="margin:0 auto 20px">Make every release feel flawless.</h2><a class="btn p" id="mag" href="#signup">Create free account</a></div></div></section>
+<footer><div class="wrap">Tetset · Demo build with simulated data and simulated sign-in. Real scanning and accounts need a backend; Supabase can handle both.</div></footer>
+</main>
+
+<main id="auth" class="view"><div class="authw"><div class="card authc"><a class="logo" href="#home"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l15 8.5v19L20 38 5 29.5v-19z" fill="url(#lgg)"/><path d="M12 14h16M20 14v13" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/><circle cx="29" cy="28" r="5" fill="#5eead4"/><path d="M26.7 28l1.7 1.7 3-3.4" stroke="#08060f" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tet<b>set</b></a>
+<div class="chips" id="at" style="margin:18px 0 4px"><button class="chip on" data-m="login">Log in</button><button class="chip" data-m="signup">Sign up</button></div>
+<form id="af" novalidate><div id="nmw" hidden><label for="an">Full name</label><input class="fi" id="an" autocomplete="name"></div>
+<label for="ae">Email</label><input class="fi" id="ae" type="email" autocomplete="email"><label for="ap">Password</label><input class="fi" id="ap" type="password" autocomplete="current-password">
+<p class="bad" id="aer" role="alert" style="min-height:22px;margin:8px 0;font-size:14px"></p><button class="btn p" id="asb" style="width:100%">Log in</button></form>
+<p class="mu" style="margin-top:14px">Demo sign-in is simulated: any email and a password of 6+ characters works. <b>owner@tetset.com</b> opens the Owner dashboard.</p>
+<div class="row" style="margin-top:8px"><button class="chip" id="du">Fill user demo</button><button class="chip" id="dow">Fill owner demo</button></div></div></div></main>
+
+<main id="app" class="view"><div class="app">
+<aside class="side" id="side"><h4>AI quality platform</h4><div id="nav"></div><h4>Workspace</h4><div id="nav2"></div>
+<div class="card pro"><b class="pu">✦ PRO workspace</b><div class="mu">AI usage capacity</div><div class="bar" style="margin:6px 0"><i data-w="72"></i></div><div class="mu">72% consumed</div></div></aside>
+<section class="main"><div class="head"><div><div class="mu" id="crumb"></div></div><button class="btn p" id="runall">Run all tests</button></div>
+<h2 id="vt"></h2><p class="mu" id="vs" style="margin-bottom:14px"></p><div id="vw"></div></section></div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],rd=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement;
+gsap.registerPlugin(ScrollTrigger);
+const NAV=[['command','Command Center','◈','Quality across your product'],['scanner','Site Scanner','⌕','Scan any website for errors and loopholes'],['agents','Autonomous Agents','✦','Specialized AI agents explore, test and report'],['studio','AI Test Studio','✧','Turn a plain-language goal into a test plan'],['workflow','Workflow Designer','⌘','Pipelines with triggers and quality gates'],['lab','Browser & Device Lab','▣','Cross-browser and device testing'],['visual','Visual Intelligence','◩','Spot UI changes against a baseline'],['perf','Performance Profiler','ϟ','Core Web Vitals and load timing'],['a11y','Accessibility','◎','Find barriers for people using assistive tech'],['security','Security Center','⬡','Vulnerabilities and risky configuration'],['api','API & Contract Lab','⇄','Check endpoints against their contracts'],['vault','Test Data Vault','▤','Synthetic data for safe testing'],['heat','UX Heatmaps','▦','See where people click, scroll and look'],['inbox','Smart Issue Inbox','⚑','Findings grouped and ranked by impact'],['release','Release Guardian','◉','Go or no-go checks before you ship'],['analytics','Analytics Studio','⌁','Quality trends over time'],['copilot','AI Copilot','✦','Ask for debugging help and test ideas']];
+const NAV2=[['team','Team & Projects','♙','People and projects in this workspace'],['integrations','Integrations','⛓','Connect the tools you already use'],['prefs','Settings','⚙','Workspace preferences']];
+const ALL=[...NAV,...NAV2];
+/* utils */
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').append(d);gsap.from(d,{x:60,opacity:0,duration:.35});setTimeout(()=>gsap.to(d,{opacity:0,y:10,duration:.3,onComplete:()=>d.remove()}),2800)}
+function cnt(r){r.querySelectorAll('[data-t]').forEach(el=>{const m=el.dataset.t.match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/);if(!m||rd){el.textContent=el.dataset.t;return}const e=parseFloat(m[2].replace(/,/g,'')),dc=(m[2].split('.')[1]||'').length,o={v:0};gsap.to(o,{v:e,duration:1.3,ease:'power2.out',onUpdate(){el.textContent=m[1]+o.v.toLocaleString('en-US',{minimumFractionDigits:dc,maximumFractionDigits:dc})+m[3]}})})}
+function post(r){cnt(r);r.querySelectorAll('.bar i[data-w]').forEach(b=>gsap.to(b,{width:b.dataset.w+'%',duration:rd?0:1.1,ease:'power2.out'}));r.querySelectorAll('.rg').forEach(c=>{const p=+c.dataset.p;gsap.to(c,{attr:{'stroke-dashoffset':408*(1-p/100)},duration:rd?0:1.4,ease:'power2.out'})})}
+const ring=(p,c='var(--pu)')=>`<div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="65" fill="none" stroke="var(--line)" stroke-width="11"/><circle class="rg" data-p="${p}" cx="75" cy="75" r="65" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="408" stroke-dashoffset="408"/></svg><b data-t="${p}%">${p}%</b></div>`;
+const stat=(l,v,s,c='')=>`<div class="card"><div class="mu">${l}</div><div class="big ${c}" data-t="${v}">${v}</div><div class="mu">${s}</div></div>`;
+const rows=a=>a.map(r=>`<div class="li"><span>${r[0]}</span><span class="${r[2]||''}">${r[1]}</span></div>`).join('');
+const card=(t,h,x='')=>`<div class="card" ${x}><h3 style="margin-bottom:10px">${t}</h3>${h}</div>`;
+document.addEventListener('pointermove',e=>{$('#glow').style.left=e.clientX+'px';$('#glow').style.top=e.clientY+'px';const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
+document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||rd)return;const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rp';const z=Math.max(r.width,r.height)*2;s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.append(s);gsap.to(s,{scale:1,opacity:0,duration:.6,onComplete:()=>s.remove()})});
+$('#theme').onclick=()=>{root.dataset.theme=getComputedStyle(root).colorScheme.includes('dark')?'light':'dark';setTimeout(()=>glT&&glT(),30)};
+$('#alerts').onclick=()=>(AUTH&&AUTH.role==='owner'?['3 payments failed','Scan queue delay +40s','2 priority tickets open']:['Login regression failed in Safari','Checkout latency up 18% on mobile','4 flaky selectors detected','2 critical security findings']).forEach((t,i)=>setTimeout(()=>toast(t),i*250));
+$('#menu').onclick=()=>$('#side').classList.toggle('open');
+$('#runall').onclick=()=>{if(AUTH&&AUTH.role==='owner'){toast('Platform report exported');return}toast('Running 24,812 tests…');setTimeout(()=>toast('Done: 98.4% passed, 7 issues open'),1800)};
+/* charts */
+function live(cv,n=2){const x=cv.getContext('2d'),D=[...Array(n)].map(()=>{let v=50;return Array.from({length:40},()=>v=Math.min(85,Math.max(15,v+(Math.random()-.5)*16)))});let last=performance.now();
+ setInterval(()=>{if(!cv.isConnected)return;D.forEach(a=>{a.push(Math.min(85,Math.max(15,a[a.length-1]+(Math.random()-.5)*16)));a.shift()});last=performance.now()},700);
+ (function f(){if(!cv.isConnected)return;requestAnimationFrame(f);const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const cs=getComputedStyle(root),C=[cs.getPropertyValue('--pu'),cs.getPropertyValue('--ok')],st=w/38,fr=rd?0:Math.min(1,(performance.now()-last)/700);
+ x.strokeStyle=cs.getPropertyValue('--line');x.setLineDash([4,5]);[.25,.5,.75].forEach(p=>{x.beginPath();x.moveTo(0,h*p);x.lineTo(w,h*p);x.stroke()});x.setLineDash([]);
+ D.forEach((a,k)=>{x.beginPath();a.forEach((v,i)=>{const px=(i-fr)*st,py=h-(v/100)*h;i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle=C[k];x.lineWidth=2.5;x.lineJoin='round';x.stroke();if(!k){x.lineTo(w+st,h);x.lineTo(0,h);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,C[0]+'55');g.addColorStop(1,'transparent');x.fillStyle=g;x.fill()}})})()}
+/* scanner data */
+const POOL=[['Security','critical','Possible XSS in search parameter','The value of ?q is written into the page unescaped. Escape output and add a Content-Security-Policy.'],['Security','high','Mixed content on 2 assets','An HTTPS page loads images over HTTP. Change those URLs to https://.'],['Security','medium','No Strict-Transport-Security header','Add Strict-Transport-Security: max-age=31536000.'],['Security','medium','Cookies missing SameSite flag','Set SameSite=Lax and Secure on session cookies.'],['Security','low','Server version exposed in headers','Remove Server and X-Powered-By headers.'],['Performance','high','Hero image is 2.4 MB','Serve a resized WebP or AVIF with width and height set. LCP is 4.1s.'],['Performance','medium','3 render-blocking scripts','Add defer to scripts in the head.'],['Performance','low','No cache headers on static files','Set Cache-Control: public, max-age=31536000, immutable on hashed assets.'],['Accessibility','high','4 form fields have no label','Add a label element linked with for and id.'],['Accessibility','medium','6 images missing alt text','Add short alt text, or alt="" for decorative images.'],['Accessibility','medium','Low contrast on 3 buttons','Text is 3.1:1. WCAG AA needs 4.5:1.'],['SEO','low','Missing meta description','Add a 140 to 160 character description.'],['SEO','low','Two h1 headings on the home page','Keep one h1 per page.'],['Links & forms','high','3 broken links return 404','Fix or remove /pricing-old, /blog/launch and /docs/api.'],['Links & forms','medium','Email field accepts "test@email"','Validate with type="email" and on the server.'],['Links & forms','low','Submit button has no loading state','Disable the button after click and show progress.']];
+const CATS=['Security','Performance','Accessibility','SEO','Links & forms'],PEN={critical:22,high:14,medium:8,low:3},ORD=['critical','high','medium','low'];
+function seed(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>((h=Math.imul(h^h>>>15,2246822519)^h>>>13)>>>0)/4294967296}
+function analyze(u){const r=seed(u);let f=POOL.filter(()=>r()>.45);if(f.length<7)f=POOL.filter((_,i)=>i%2===0);const c=CATS.map(n=>({n,s:Math.max(30,100-f.filter(x=>x[0]===n).reduce((a,x)=>a+PEN[x[1]]*1.6,0))|0}));return{f,c,score:Math.round(c.reduce((a,x)=>a+x.s,0)/c.length)}}
+function findings(el,fs){let flt='All';const draw=()=>{const s=fs.slice().sort((a,b)=>ORD.indexOf(a[1])-ORD.indexOf(b[1])),n=k=>k==='All'?s.length:s.filter(x=>x[1]===k).length;
+ el.innerHTML=`<div class="chips">${['All',...ORD].filter(k=>k==='All'||n(k)).map(k=>`<button class="chip${k===flt?' on':''}" data-k="${k}">${k[0].toUpperCase()+k.slice(1)} ${n(k)}</button>`).join('')}</div>`+(s.filter(x=>flt==='All'||x[1]===flt).map(x=>`<div class="f"><button aria-expanded="false"><span class="pill sev-${x[1]}">${x[1]}</span><span>${x[2]}</span><span class="pill">${x[0]}</span></button><div class="d">${x[3]}</div></div>`).join('')||'<p class="mu">No issues at this level.</p>');
+ if(!rd)gsap.from(el.querySelectorAll('.f'),{x:-24,opacity:0,stagger:.04,duration:.4})};
+ el.onclick=e=>{const k=e.target.dataset.k;if(k){flt=k;draw();return}const b=e.target.closest('.f button');if(b){const f=b.parentElement,o=f.classList.toggle('open');b.setAttribute('aria-expanded',o);if(o&&!rd)gsap.from(f.querySelector('.d'),{height:0,opacity:0,duration:.3,clearProps:'all'})}};draw()}
+/* views */
+let TM=[];const V={};
+const gen=c=>el=>{el.innerHTML=`<div class="stats">${c.stats.map(s=>stat(...s)).join('')}</div><div class="g1">${card(c.title,`<div id="gl2">${rows(c.rows)}</div>${c.act?`<button class="btn p" id="ga" style="margin-top:14px">${c.act}</button>`:''}`)}</div>`;
+ if(c.alt)$$('#gl2 .li').forEach((l,i)=>{l.classList.add('t');l.onclick=()=>{const s=l.lastChild,on=l.classList.toggle('done');s.textContent=on?c.alt[0]:c.rows[i][1];s.className=on?c.alt[1]:c.rows[i][2]||'';gsap.fromTo(l,{x:8},{x:0,duration:.3})}});
+ if($('#ga'))$('#ga').onclick=()=>{toast(c.msg);if(c.grow){const d=document.createElement('div');d.className='li';d.innerHTML=c.grow;$('#gl2').prepend(d);gsap.from(d,{height:0,opacity:0,duration:.4})}}};
+V.command=el=>{el.innerHTML=`<div class="stats">${stat('Quality score','96.8','↑ 4.2%','pu')+stat('Autonomous tests','25,629','running continuously')+stat('Pass rate','98.4%','stable','ok')+stat('Critical issues','07','2 need attention','bad')}</div>
+<div class="g2">${card('Quality telemetry · streaming','<canvas class="ch" id="c1"></canvas><div class="row" style="justify-content:space-between;margin-top:10px"><span class="ok">● Passed <b data-t="22,816"></b></span><span class="bad">● Failed <b data-t="1,532"></b></span></div>')}${card('Release readiness',ring(91)+'<div class="mu">Stable 84% · At risk 11% · Unknown 5%</div><a class="btn p" href="#app-release" style="width:100%;margin-top:12px;text-align:center">Inspect release gate</a>')}</div>
+<div class="g2">${card('Live test activity','<div id="act"></div><button class="btn" id="rf" style="margin-top:10px">Refresh</button>')}${card('Autonomous AI insights','<div class="li mu">✦ Checkout latency trending up on mobile.</div><div class="li mu">✦ 4 flaky selectors detected and grouped.</div><div class="li mu">✦ Release risk is concentrated in Safari.</div><a class="btn p" href="#app-copilot" style="margin-top:12px">Ask Copilot</a>')}</div>
+<div class="g1">${card('Agent swarm activity','<div class="stats" id="sw"></div>')}</div>`;
+ live($('#c1'));const T=['Checkout journey · Chrome','Login regression · Safari','Visual homepage · Firefox','API health · EU region'],S=()=>T.map(t=>{const f=Math.random()<.25;return[t,f?'Failed':'Passed',f?'bad':'ok']});const ac=()=>{$('#act').innerHTML=rows(S());gsap.from('#act .li',{opacity:0,y:8,stagger:.06,duration:.3})};ac();$('#rf').onclick=ac;TM.push(setInterval(ac,6000));
+ $('#sw').innerHTML=[['Explorer','Discovering','ok'],['Performance','Profiling','ok'],['Test Author','Generating','pu'],['Bug Hunter','3 findings','bad'],['Visual','Comparing','ok'],['Release','Evaluating','pu']].map(a=>`<div class="li" style="border:0"><span>${a[0]} agent</span><span class="${a[2]} blink">● ${a[1]}</span></div>`).join('')};
+V.scanner=el=>{el.innerHTML=`<form class="scanbox" id="sf" style="max-width:640px"><input id="su" inputmode="url" placeholder="https://your-site.com" aria-label="Website address"><button class="btn p" id="sg">Run scan</button></form><div class="term" id="sl" style="margin-top:14px;min-height:60px"></div><div id="so"></div>`;
+ const run=u=>{u=(u||'').trim();if(!u){toast('Enter a website address');return}if(!/^https?:\/\//i.test(u))u='https://'+u;$('#su').value=u;$('#so').innerHTML='';$('#sl').innerHTML='';$('#sg').disabled=true;const st=['Connecting to '+u.replace(/^https?:\/\//,'').split('/')[0],'Checking security headers','Measuring load performance','Auditing accessibility','Reading SEO tags','Testing links and forms'];st.forEach((s,i)=>setTimeout(()=>{if($('#sl'))$('#sl').innerHTML+=`<div>› ${s}</div>`},i*(rd?0:400)));
+ setTimeout(()=>{if(!$('#so'))return;const a=analyze(u);$('#sg').disabled=false;$('#sl').innerHTML+=`<div>› Done. ${a.f.length} issues found.</div>`;$('#so').innerHTML=`<div class="g2" style="grid-template-columns:300px 1fr">${card('Score',ring(a.score)+a.c.map(c=>`<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><span class="mu">${c.n}</span><span class="mu">${c.s}</span></div><div class="bar"><i data-w="${c.s}"></i></div></div>`).join('')+'<button class="btn" id="cp" style="width:100%">Copy report</button>')}${card(a.f.length+' issues to fix','<div id="fl"></div>')}</div>`;post($('#so'));findings($('#fl'),a.f);gsap.from('#so .card',{y:30,opacity:0,stagger:.12,duration:.6});
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(`Tetset report for ${u}\nScore ${a.score}/100\n\n`+a.f.map(x=>`[${x[1]}] ${x[0]}: ${x[2]}\n  ${x[3]}`).join('\n'));toast('Report copied')}catch(e){toast('Copy blocked by browser')}}},st.length*(rd?0:400)+200)};
+ $('#sf').onsubmit=e=>{e.preventDefault();run($('#su').value)};if(window.pendingUrl){run(window.pendingUrl);window.pendingUrl=null}};
+V.agents=el=>{el.innerHTML=`<div class="stats">${stat('Explorer','1,482','paths discovered','pu')+stat('Bug hunter','37','potential defects','bad')+stat('Test author','214','test cases drafted','ok')+stat('Healer','93.7%','selector recovery','pu')}</div><div class="g1">${card('Agent mission control','<button class="btn p" id="sm" style="margin-bottom:12px">Start mission</button><div class="term" id="tm"><div>› swarm ready</div></div>')}</div>`;
+ $('#sm').onclick=()=>{const L=['swarm initialized','explorer agent scanning routes','found 1,482 paths, 36 new','visual agent comparing baselines','bug hunter correlating failures','3 findings: checkout, login, search','test author drafting 12 cases','release agent calculating confidence: 91%'];$('#sm').disabled=true;L.forEach((l,i)=>setTimeout(()=>{const t=$('#tm');if(!t)return;const d=document.createElement('div');d.textContent=`[${new Date().toTimeString().slice(0,8)}] ${l}`;t.append(d);t.scrollTop=1e5;if(i===L.length-1)$('#sm').disabled=false},i*(rd?0:550)))}};
+V.studio=el=>{el.innerHTML=card('Describe your user journey','<textarea id="st" placeholder="Example: A customer signs in, searches for a product, adds it to cart, applies a coupon, and checks out."></textarea><div class="row" style="margin-top:10px"><button class="btn" id="us">Use sample</button><button class="btn p" id="gp">Generate test plan</button></div>')+`<div class="g1" id="plan"></div><div class="stats g1">${stat('Coverage gain','+38%','','ok')+stat('Test cases drafted','1,284','','pu')+stat('Self-healing selectors','93.7%','')+stat('Flaky reduction','−64%','','ok')}</div>`;
+ $('#us').onclick=()=>$('#st').value='A customer signs in, searches for a product, adds it to cart, applies a coupon, and checks out.';
+ $('#gp').onclick=()=>{const t=$('#st').value.trim();if(!t){toast('Describe a journey first');return}const s=t.split(/,\s*(?:and\s+)?|\s+and\s+|\.\s*/).filter(Boolean).map(x=>x.replace(/^(then|and)\s+/i,''));const c=[...s.map(x=>['Happy path',x]),['Edge case','Invalid input on "'+s[0]+'"'],['Mobile','Repeat all steps at 375px width'],['Network','Repeat with a slow 3G connection']];
+ $('#plan').innerHTML=card(c.length+' test cases generated',c.map((x,i)=>`<div class="li"><span>TC-${101+i} · ${x[1][0].toUpperCase()+x[1].slice(1)}</span><span class="pill">${x[0]}</span></div>`).join(''));gsap.from('#plan .li',{x:-30,opacity:0,stagger:.08,duration:.4});toast('Test plan ready')}};
+V.workflow=el=>{const N=[['◉','Trigger','Git push'],['✦','AI tests','Generate suite'],['▣','Browser grid','6 targets'],['◉','Release gate','Pass / block']];
+ el.innerHTML=card('Deployment quality pipeline',`<div class="flow">${N.map((n,i)=>`<div class="node" id="n${i}">${n[0]}<br><b>${n[1]}</b><div class="mu">${n[2]}</div></div>${i<3?'<span class="pu">➜</span>':''}`).join('')}</div><div class="mu" id="ps">Pipeline ready · demo mode</div><button class="btn p" id="rp" style="margin-top:12px">Run pipeline</button>`)+`<div class="stats g1">${stat('Parallel runs','8x','','pu')+stat('Pipeline templates','24','')+stat('Conditional branches','12','')+stat('Scheduled triggers','Active','','ok')}</div>`;
+ $('#rp').onclick=()=>{N.forEach((_,i)=>$('#n'+i).className='node');N.forEach((_,i)=>setTimeout(()=>{if(!$('#n'+i))return;if(i)$('#n'+(i-1)).className='node pass';$('#n'+i).className='node act';gsap.fromTo('#n'+i,{scale:.92},{scale:1,duration:.4,ease:'back.out(3)'});$('#ps').textContent='Running: '+N[i][1];if(i===3)setTimeout(()=>{$('#n3').className='node pass';$('#ps').textContent='Release gate passed';toast('Pipeline passed')},700)},i*(rd?0:800)))}};
+V.lab=el=>{el.innerHTML=`<div class="stats">${stat('Browser targets','12','Chrome · Firefox · Safari · Edge','pu')+stat('Device profiles','48','phone · tablet · desktop')+stat('Cloud sessions','08','concurrent','ok')+stat('Session queue','03','waiting')}</div><div class="g2">${card('Browser preview sandbox','<div class="row" id="dv"><button class="chip on" data-w="320">Phone</button><button class="chip" data-w="560">Tablet</button><button class="chip" data-w="100">Desktop</button></div><div class="dev" id="dev" style="max-width:320px"><div class="mu">https://acme.shop</div><div class="logo" style="justify-content:center;margin:12px 0"><i>A</i>ACME STORE</div><button class="btn p" id="ti">Test interaction</button><div class="mu" id="tr" style="margin-top:8px">Awaiting interaction</div></div>')}${card('Device matrix',rows([['MacBook Pro','Chrome'],['iPhone 15','Safari'],['Pixel 8','Chrome'],['Windows 11','Edge']]))}</div>`;
+ $('#dv').onclick=e=>{const w=e.target.dataset.w;if(!w)return;$$('#dv .chip').forEach(c=>c.classList.toggle('on',c===e.target));gsap.to('#dev',{maxWidth:w==='100'?'100%':+w,duration:.6,ease:'power3.inOut'})};
+ $('#ti').onclick=()=>{$('#tr').textContent='Testing…';setTimeout(()=>{$('#tr').innerHTML='<span class="ok">Passed in 1.2s on '+$('#dv .on').textContent+'</span>'},900)}};
+V.visual=el=>{el.innerHTML=card('Baseline vs current','<div class="cmp" id="cm"><div class="pg"><div class="b" style="width:50%"></div><div class="b" style="width:90%"></div><div class="b" style="width:70%"></div><div class="btn p" style="margin-top:20px">Buy now</div><span class="pill" style="position:absolute;top:10px;left:10px">Baseline</span></div><div class="pg cur" id="cu"><div class="b" style="width:50%"></div><div class="b" style="width:90%"></div><div class="b" style="width:70%"></div><div class="btn p" style="margin:20px 0 0 40px">Buy now</div><div class="df" style="left:30px;top:86px;width:140px;height:44px"></div><span class="pill" style="position:absolute;top:10px;right:10px">Current</span></div></div><input type="range" id="rg" min="0" max="100" value="50" style="width:100%;margin-top:14px" aria-label="Compare baseline and current"><p class="mu">Drag the slider. The red box marks the Buy now button, which moved 40px right.</p>')+`<div class="stats g1">${stat('Visual diffs','14','this run','warn')+stat('Approved','11','','ok')+stat('Needs review','3','','bad')+stat('Baselines','286','')}</div>`;
+ $('#rg').oninput=e=>$('#cu').style.clipPath=`inset(0 0 0 ${e.target.value}%)`;if(!rd)gsap.fromTo('.df',{opacity:.2},{opacity:1,repeat:-1,yoyo:true,duration:.8})};
+V.perf=el=>{el.innerHTML=`<div class="stats">${stat('LCP','1.2s','good','ok')+stat('CLS','0.02','good','ok')+stat('INP','112ms','good')+stat('Speed index','1.8s','','pu')}</div><div class="g1">${card('Performance telemetry · streaming','<canvas class="ch" id="c2"></canvas>'+rows([['Resource waterfall','184 assets'],['CPU timeline','Inspect','pu'],['Performance budget','Within limits','ok']]))}</div>`;live($('#c2'))};
+V.a11y=el=>{el.innerHTML=`<div class="stats">${stat('Accessibility score','88','WCAG 2.2 AA','pu')+stat('Issues','13','4 serious','warn')+stat('Pages checked','42','')+stat('Fixed this week','9','','ok')}</div><div class="g1">${card('Accessibility issues','<div id="fl"></div>')}</div>`;findings($('#fl'),analyze('acme.shop').f.filter(x=>x[0]==='Accessibility'))};
+V.security=el=>{el.innerHTML=`<div class="stats">${stat('Security score','74','needs work','warn')+stat('Critical','1','XSS','bad')+stat('Headers missing','3','')+stat('Secrets found','0','','ok')}</div><div class="g1">${card('Security findings','<div id="fl"></div>')}</div>`;findings($('#fl'),POOL.filter(x=>x[0]==='Security'))};
+V.api=gen({stats:[['Endpoints','48','under contract'],['Contract matches','94%','','ok'],['Avg latency','112ms','','pu'],['Breaking changes','1','POST /checkout','bad']],title:'Endpoint health',rows:[['GET /products','200 · 84ms','ok'],['GET /user','200 · 61ms','ok'],['POST /cart','201 · 133ms','ok'],['POST /checkout','500 · schema mismatch','bad']],act:'Run contract tests',msg:'Contract tests passed on 47 of 48 endpoints'});
+V.vault=gen({stats:[['Datasets','12','','pu'],['Synthetic rows','1.2M',''],['PII exposed','0','','ok'],['Refresh','Nightly','']],title:'Datasets',rows:[['Customers','10,000 rows','ok'],['Orders','48,200 rows','ok'],['Payment cards (masked)','5,000 rows','ok']],act:'Generate dataset',msg:'New dataset generated',grow:'<span>Coupons (new)</span><span class="ok">2,500 rows</span>'});
+V.heat=el=>{el.innerHTML=card('UX heatmap · checkout page','<div class="row" id="hm"><button class="chip on" data-m="0">Clicks</button><button class="chip" data-m="1">Scroll</button><button class="chip" data-m="2">Attention</button></div><canvas class="ch" id="c3" style="height:280px;margin-top:12px"></canvas>')+`<div class="stats g1">${stat('Rage clicks','23','on Apply coupon','bad')+stat('Dead clicks','41','')+stat('Avg scroll depth','68%','','pu')}</div>`;
+ const cv=$('#c3'),x=cv.getContext('2d'),B=[[[.3,.35,.9],[.7,.5,.6],[.5,.8,1]],[[.5,.2,.5],[.5,.5,.7],[.5,.75,.9]],[[.25,.3,1],[.75,.3,.7],[.5,.65,.5]]];let m=0;$('#hm').onclick=e=>{if(e.target.dataset.m){m=+e.target.dataset.m;$$('#hm .chip').forEach(c=>c.classList.toggle('on',c===e.target))}};
+ (function f(){if(!cv.isConnected)return;requestAnimationFrame(f);const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}x.setTransform(d,0,0,d,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);x.globalCompositeOperation='lighter';const t=performance.now()/600;B[m].forEach(([a,b,s],i)=>{const r=(70+Math.sin(t+i)*8)*s*(w<500?.7:1),g=x.createRadialGradient(a*w,b*h,0,a*w,b*h,r);g.addColorStop(0,'rgba(255,90,110,.8)');g.addColorStop(.5,'rgba(255,190,60,.35)');g.addColorStop(1,'rgba(120,80,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)})})()};
+V.inbox=gen({stats:[['Open','07','','bad'],['Auto-grouped','31','from 142 failures','pu'],['Resolved today','12','','ok'],['Mean resolve time','18m','']],title:'Prioritized issues (click to resolve)',rows:[['Checkout fails on coupon + Safari','Critical','bad'],['Login regression','High','warn'],['Hero image too large','Medium','pu'],['Missing alt text on 6 images','Low','ok']],alt:['Resolved','ok']});
+V.release=el=>{const G=[['Test pass rate above 98%',1],['No critical security issues',0],['Core Web Vitals within budget',1],['Visual diffs approved',0],['API contracts valid',1]];el.innerHTML=`<div class="g2" style="grid-template-columns:260px 1fr">${card('Readiness','<div id="rr"></div>')}${card('Release gates (click to toggle)','<div id="gs"></div><button class="btn p" id="ap" style="margin-top:14px">Approve release</button>')}</div>`;
+ const d=()=>{const p=Math.round(G.filter(g=>g[1]).length/G.length*100);$('#rr').innerHTML=ring(p,p===100?'var(--ok)':'var(--pu)');post($('#rr'));$('#gs').innerHTML=G.map((g,i)=>`<div class="li t" data-i="${i}"><span>${g[0]}</span><span class="${g[1]?'ok':'bad'}">${g[1]?'Pass':'Blocked'}</span></div>`).join('');$('#ap').disabled=p<100};d();
+ $('#gs').onclick=e=>{const l=e.target.closest('.li');if(l){G[l.dataset.i][1]^=1;d()}};$('#ap').onclick=()=>toast('Release approved and queued')};
+V.analytics=el=>{el.innerHTML=`<div class="stats">${stat('Test coverage','82.4%','','pu')+stat('Mean detect time','4.2m','')+stat('Mean resolve time','18m','','ok')+stat('Release confidence','91%','','ok')}</div><div class="g1">${card('7-day quality trend','<canvas class="ch" id="c4"></canvas><button class="btn p" id="gr" style="margin-top:12px">Generate report</button>')}</div>`;live($('#c4'));$('#gr').onclick=()=>{toast('Generating report…');setTimeout(()=>toast('Report ready: weekly-quality.pdf'),1200)}};
+V.copilot=el=>{el.innerHTML=card('AI Copilot','<div class="msgs" id="ms"><div class="m a">Hi! Ask me about failing tests, slow pages or what to test next.</div></div><form class="scanbox" id="cf" style="max-width:none"><input id="ci" placeholder="Why is checkout slow on mobile?" aria-label="Message"><button class="btn p">Send</button></form><div class="chips" style="margin-top:10px">'+['Why is checkout slow?','What should I test next?','Explain the XSS finding'].map(q=>`<button class="chip">${q}</button>`).join('')+'</div>');
+ const R=[[/slow|latency|speed/,'Checkout loads a 2.4 MB hero image and three blocking scripts. Compress the image and defer the scripts to cut LCP by about 2s.'],[/next|test|cover/,'Add tests for password reset, coupon edge cases and the checkout flow at 375px width. Those paths have no coverage.'],[/xss|security/,'The search parameter ?q is written into the page unescaped. Use textContent instead of innerHTML and add a Content-Security-Policy header.']],
+ say=q=>{const u=document.createElement('div');u.className='m u';u.textContent=q;$('#ms').append(u);const a=document.createElement('div');a.className='m a';a.textContent='…';$('#ms').append(a);const t=(R.find(r=>r[0].test(q.toLowerCase()))||[0,'I can look into that. Try asking about slow pages, what to test next, or a security finding.'])[1];let i=0;setTimeout(()=>{const iv=setInterval(()=>{a.textContent=t.slice(0,++i);$('#ms').scrollTop=1e5;if(i>=t.length||!a.isConnected)clearInterval(iv)},rd?0:18)},500)};
+ $('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){say(v);$('#ci').value=''}};$$('.chips .chip').forEach(c=>c.onclick=()=>say(c.textContent))};
+V.team=gen({stats:[['Members','14','','pu'],['Projects','6',''],['Pending invites','2','','warn'],['Your role','Owner','']],title:'Projects',rows:[['Acme Commerce','8 members','pu'],['Marketing site','3 members'],['Mobile app','5 members'],['Internal tools','2 members']],act:'Invite teammate',msg:'Invite link copied'});
+V.integrations=gen({stats:[['Connected','3','','ok'],['Available','24','']],title:'Integrations (click to connect)',rows:[['GitHub','Connected','ok'],['Slack','Connect','pu'],['Jira','Connect','pu'],['Vercel','Connected','ok']],alt:['Connected','ok']});
+V.prefs=el=>{const P=[['Dark mode',1],['Email alerts',1],['Auto-heal selectors',1],['Weekly report',0]];el.innerHTML=card('Preferences',P.map((p,i)=>`<div class="li"><span>${p[0]}</span><button class="tg${p[1]?' on':''}" role="switch" aria-checked="${!!p[1]}" aria-label="${p[0]}"></button></div>`).join(''));$$('.tg').forEach((b,i)=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on'));if(i===0)$('#theme').click()})};
+/* app routing */
+/* owner console */
+const ONAV=[['ovw','Overview','◈','Platform health, growth and revenue'],['usr','Users','♙','Every account on Tetset'],['rev','Revenue & Plans','▤','Subscriptions and billing'],['scn','Scan Activity','⌕','What customers are scanning right now'],['sys','System Health','ϟ','Services, queues and uptime'],['sup','Support','⚑','Customer tickets'],['cfg','Platform Settings','⚙','Controls that affect every account']];
+V.ovw=el=>{el.innerHTML=`<div class="stats">${stat('Total users','12,480','↑ 6.2% this month','pu')+stat('Monthly revenue','$48.2k','↑ 11%','ok')+stat('Scans today','3,914','↑ 8%')+stat('Uptime','99.98%','last 30 days','ok')}</div><div class="g2">${card('Platform activity · streaming','<canvas class="ch" id="c5"></canvas>')}${card('Plan mix',[['Free',62],['Pro',31],['Team',7]].map(p=>`<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><span class="mu">${p[0]}</span><span class="mu">${p[1]}%</span></div><div class="bar"><i data-w="${p[1]}"></i></div></div>`).join(''))}</div><div class="g2">${card('Recent signups',rows([['Priya S. · Pro','2m ago','ok'],['Northwind Ltd · Team','1h ago','pu'],['Dev Patel · Free','3h ago'],['Lumen Studio · Pro','5h ago','ok']]))}${card('Needs your attention',rows([['3 failed payments','Review','bad'],['Scan queue delay','+40s','warn'],['2 priority tickets','Open','pu']]))}</div>`;live($('#c5'))};
+V.usr=gen({stats:[['Total users','12,480','','pu'],['Active today','2,106','','ok'],['New this week','318',''],['Suspended','9','','bad']],title:'Accounts (click a row to suspend)',rows:[['priya@northwind.io · Pro','Active','ok'],['dev@lumen.studio · Pro','Active','ok'],['sam@acme.shop · Team','Active','ok'],['test@spam-mail.xyz · Free','Flagged','warn']],alt:['Suspended','bad']});
+V.rev=gen({stats:[['MRR','$48.2k','↑ 11%','ok'],['ARR','$578k','','pu'],['Churn','2.1%','monthly','ok'],['Avg revenue / user','$19.4','']],title:'Plans',rows:[['Free','7,738 users'],['Pro · $29/mo','3,869 users','pu'],['Team · $99/mo','873 users','pu'],['Failed payments','3','bad']],act:'Export invoices',msg:'Invoices exported'});
+V.scn=gen({stats:[['Scans today','3,914','','pu'],['Avg scan time','38s',''],['In queue','12','','warn'],['Failed scans','0.6%','','ok']],title:'Top scanned domains',rows:[['shop.northwind.io','412 scans'],['lumen.studio','286 scans'],['acme.shop','241 scans'],['docs.devpatel.dev','198 scans']],act:'Pause queue',msg:'Queue paused for 5 minutes'});
+V.sys=gen({stats:[['Uptime','99.98%','30 days','ok'],['API latency','112ms','','pu'],['Workers','24/24','online','ok'],['Error rate','0.04%','','ok']],title:'Services',rows:[['Crawler workers','Operational','ok'],['Auth service','Operational','ok'],['Database','Operational','ok'],['AI engine','Degraded','warn'],['Email delivery','Operational','ok']],act:'Run health check',msg:'All services responded'});
+V.sup=gen({stats:[['Open tickets','7','','warn'],['Avg first reply','14m','','ok'],['Resolved today','19','','ok'],['Satisfaction','4.8/5','','pu']],title:'Tickets (click to resolve)',rows:[['Scan stuck at 80% · Northwind','High','bad'],['Invoice not received','Medium','warn'],['How do I invite a teammate?','Low','ok']],alt:['Resolved','ok']});
+V.cfg=el=>{const P=[['Open sign-ups',1],['Require email verification',1],['Maintenance mode',0],['Free-plan scan limit (10 per day)',1]];el.innerHTML=card('Platform settings',P.map(p=>`<div class="li"><span>${p[0]}</span><button class="tg${p[1]?' on':''}" role="switch" aria-checked="${!!p[1]}" aria-label="${p[0]}"></button></div>`).join(''));$$('.tg').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on'))})};
+/* auth + routing */
+let AUTH=null,NEXT=null,AM='login';try{AUTH=JSON.parse(localStorage.getItem('tt')||'null');if(!AUTH||!AUTH.role||!AUTH.name)AUTH=null}catch(e){AUTH=null}
+const save=()=>{try{AUTH?localStorage.setItem('tt',JSON.stringify(AUTH)):localStorage.removeItem('tt')}catch(e){}},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),dash=()=>AUTH&&AUTH.role==='owner'?'owner-overview':'app-command',SEC=['features','how','insights','faq'],gt=h=>location.hash.slice(1)===h?route():location.hash=h;
+function renderAcct(){$('#acct').innerHTML=AUTH?`<a class="btn p" href="#${dash()}">Dashboard</a><span class="pill who">${AUTH.role==='owner'?'Owner':'User'} · ${esc(AUTH.name)}</span><button class="btn" id="lo">Log out</button>`:'<a class="btn" href="#login">Log in</a><a class="btn p" href="#signup">Get started</a>';const m=$('#mag');m.textContent=AUTH?'Open your dashboard':'Create free account';m.href='#'+(AUTH?dash():'signup')}
+$('#acct').onclick=e=>{if(e.target.id==='lo'){AUTH=null;save();renderSide();toast('Logged out');gt('home')}};
+function renderSide(){const o=AUTH&&AUTH.role==='owner',b=a=>a.map(n=>`<button class="nb" data-id="${n[0]}"><span>${n[2]}</span>${n[1]}</button>`).join('');
+ $('#side').innerHTML=o?`<h4>Tetset owner</h4>${b(ONAV)}<div class="card pro"><b class="pu">◈ Owner console</b><div class="mu">Scan capacity</div><div class="bar" style="margin:6px 0"><i data-w="58"></i></div><div class="mu">58% of quota used</div></div>`:`<h4>AI quality platform</h4>${b(NAV)}<h4>Workspace</h4>${b(NAV2)}<div class="card pro"><b class="pu">✦ PRO workspace</b><div class="mu">AI usage capacity</div><div class="bar" style="margin:6px 0"><i data-w="72"></i></div><div class="mu">72% consumed</div></div>`;post($('#side'))}
+$('#side').onclick=e=>{const b=e.target.closest('.nb');if(b){location.hash=(AUTH.role==='owner'?'owner-':'app-')+b.dataset.id;$('#side').classList.remove('open')}};
+function setMode(m){AM=m;$$('#at .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===m));$('#nmw').hidden=m==='login';$('#asb').textContent=m==='login'?'Log in':'Create account';$('#aer').textContent=''}
+$('#at').onclick=e=>{if(e.target.dataset.m)location.hash=e.target.dataset.m};
+const fill=(em,pw)=>{setMode('login');$('#ae').value=em;$('#ap').value=pw};$('#du').onclick=()=>fill('demo@tetset.com','demo123');$('#dow').onclick=()=>fill('owner@tetset.com','owner123');
+$('#af').onsubmit=e=>{e.preventDefault();const em=$('#ae').value.trim().toLowerCase(),pw=$('#ap').value,nm=$('#an').value.trim(),er=$('#aer');
+ if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';return}
+ if(pw.length<6){er.textContent='Password must be at least 6 characters.';return}
+ if(AM==='signup'&&!nm){er.textContent='Enter your name.';return}
+ const o=AM==='login'&&em==='owner@tetset.com';AUTH={name:nm||(o?'Owner':em.split('@')[0]),email:em,role:o?'owner':'user'};save();renderSide();toast('Welcome, '+AUTH.name);
+ const n=NEXT;NEXT=null;$('#ap').value='';location.hash=n&&n.startsWith('owner-')===o?n:dash()};
+function showApp(id){const o=AUTH.role==='owner',L=o?ONAV:ALL,n=L.find(x=>x[0]===id)||L[0];TM.forEach(clearInterval);TM=[];$$('.nb').forEach(b=>b.classList.toggle('on',b.dataset.id===n[0]));$('#crumb').textContent=(o?'Tetset Owner / ':'Workspace / Acme Commerce / ')+n[1];$('#runall').textContent=o?'Export report':'Run all tests';$('#vt').textContent=n[1];$('#vs').textContent=n[3];const v=$('#vw');v.innerHTML='';V[n[0]](v);post(v);if(!rd){gsap.from('#vt,#vs',{y:14,opacity:0,duration:.4,stagger:.05});gsap.from('#vw .card',{y:28,opacity:0,duration:.5,stagger:.07,ease:'power3.out'})}}
+function route(){const h=location.hash.slice(1);
+ if(SEC.includes(h)&&$('#home').classList.contains('on')){$('#'+h).scrollIntoView({behavior:rd?'auto':'smooth'});return}
+ const u=h.startsWith('app-'),o=h.startsWith('owner-'),a=h==='login'||h==='signup';
+ if((u||o)&&!AUTH){NEXT=h;toast('Please log in to continue');return gt('login')}
+ if(AUTH&&a)return gt(dash());
+ if(AUTH&&u&&AUTH.role==='owner')return gt('owner-overview');
+ if(AUTH&&o&&AUTH.role!=='owner'){toast('That area is for the platform owner');return gt('app-command')}
+ const app=u||o;$('#home').classList.toggle('on',!app&&!a);$('#app').classList.toggle('on',app);$('#auth').classList.toggle('on',a);document.body.classList.toggle('inapp',app);
+ ScrollTrigger.getAll().forEach(t=>t.kill());window.scrollTo(0,0);renderAcct();
+ if(app)showApp(h.slice(u?4:6));else if(a)setMode(h);else{landing();if(SEC.includes(h))setTimeout(()=>$('#'+h).scrollIntoView(),80)}}
+renderSide();
+$('#heroForm').onsubmit=e=>{e.preventDefault();window.pendingUrl=$('#heroUrl').value;location.hash='app-scanner'};
+/* landing */
+$('#mq').innerHTML=[...Array(2)].map(()=>['Security','Performance','Accessibility','SEO','Broken links','Forms','Core Web Vitals','Visual diffs','API contracts'].map(t=>`<span>${t}</span>`).join('')).join('');
+$('#feat').innerHTML=ALL.slice(0,16).filter(n=>n[0]!=='command').map(n=>`<a class="card" href="#app-${n[0]}" style="text-decoration:none;color:inherit"><div class="ic">${n[2]}</div><h3>${n[1]}</h3><p>${n[3]}.</p></a>`).join('');
+$('#steps').innerHTML=[['Connect website','Enter your URL and testing goals.'],['AI analyzes','Run functional and visual checks.'],['Review insights','Explore prioritized issues.'],['Ship confidently','Fix, rerun, and release.']].map((s,i)=>`<div class="card"><div class="pu" style="font-weight:600">Step ${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+$('#h1').innerHTML=$('#h1').innerHTML.replace(/>([^<]+)</,(m,t)=>'>'+t.split(' ').filter(Boolean).map(w=>`<span class="w">${w}</span>`).join('')+'<').replace(/^([^<]+)/,t=>t.split(' ').filter(Boolean).map(w=>`<span class="w">${w}</span>`).join(''));
+function landing(){
+ gsap.set('#sp',{scaleX:0});gsap.to('#sp',{scaleX:1,ease:'none',scrollTrigger:{scrub:.3,start:0,end:'max'}});
+ if(rd){post($('#home'));return}
+ gsap.from('#h1 .w',{y:60,opacity:0,rotate:4,stagger:.07,duration:.9,ease:'power4.out'});gsap.from('.hero p.l,.scanbox,.hero .mu',{y:20,opacity:0,stagger:.12,delay:.5,duration:.6});
+ gsap.from('#feat .card',{y:50,opacity:0,scale:.95,stagger:{each:.06,from:'start'},duration:.7,ease:'power3.out',scrollTrigger:{trigger:'#feat',start:'top 85%'}});
+ gsap.to('#trk',{scaleX:1,ease:'none',scrollTrigger:{trigger:'#steps',start:'top 85%',end:'bottom 50%',scrub:true}});
+ gsap.from('#steps .card',{y:40,opacity:0,stagger:.25,duration:.6,scrollTrigger:{trigger:'#steps',start:'top 85%'}});
+ gsap.to('#b1',{y:-160,ease:'none',scrollTrigger:{trigger:'#b1',scrub:true,start:'top bottom',end:'bottom top'}});gsap.to('#b2',{y:140,ease:'none',scrollTrigger:{trigger:'#b2',scrub:true,start:'top bottom',end:'bottom top'}});
+ gsap.from('#ins .card',{y:50,opacity:0,stagger:.15,duration:.7,scrollTrigger:{trigger:'#ins',start:'top 85%',onEnter:()=>post($('#ins'))}});
+ gsap.from('details',{x:-30,opacity:0,stagger:.1,duration:.5,scrollTrigger:{trigger:'details',start:'top 90%'}});
+ const m=$('#mag');m.onmousemove=e=>{const r=m.getBoundingClientRect();gsap.to(m,{x:(e.clientX-r.left-r.width/2)*.3,y:(e.clientY-r.top-r.height/2)*.4,duration:.3})};m.onmouseleave=()=>gsap.to(m,{x:0,y:0,duration:.5,ease:'elastic.out(1,.4)'});
+ gsap.from('section h2',{y:34,opacity:0,duration:.7,stagger:0,scrollTrigger:{trigger:'section h2',start:'top 90%'}});
+ $$('section.s h2').forEach(h=>gsap.from(h,{y:34,opacity:0,duration:.7,scrollTrigger:{trigger:h,start:'top 90%'}}))
+ /* v3 extras */
+ const hero=$('.hero');if(!$('.cue')){hero.insertAdjacentHTML('beforeend','<div class="cue"><i></i>Scroll</div>');$('#home').insertAdjacentHTML('beforeend','<button class="btn p" id="btt" aria-label="Back to top">↑</button>');$('#btt').onclick=()=>scrollTo({top:0,behavior:rd?'auto':'smooth'})}
+ $$('section.s .wrap>h2').forEach((h,i)=>{if(!h.previousElementSibling){h.insertAdjacentHTML('beforebegin','<div class="sec-n">0'+(i+1)+' / '+['Features','How it works','Insights','FAQ'][i]+'</div>')}});
+ gsap.to('.hero .wrap',{y:-90,opacity:.15,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+ gsap.to('.cue',{opacity:0,scrollTrigger:{trigger:'.hero',start:'top top',end:'+=160',scrub:true}});
+ $$('section.s').forEach(sc=>{gsap.from(sc.querySelectorAll('.sec-n'),{x:-24,opacity:0,duration:.5,scrollTrigger:{trigger:sc,start:'top 82%'}});gsap.from(sc.querySelectorAll('.lead'),{clipPath:'inset(0 100% 0 0)',opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:sc,start:'top 78%'}})});
+ const sk=gsap.quickTo('.mq div','skewX',{duration:.4,ease:'power3'});ScrollTrigger.create({start:0,end:'max',onUpdate:s=>{sk(gsap.utils.clamp(-10,10,s.getVelocity()/-220));$('nav.top').classList.toggle('sc',scrollY>10);const b=$('#btt');if(b){const on=scrollY>innerHeight*.8;b.classList.toggle('on',on);gsap.to(b,{opacity:on?1:0,scale:on?1:.6,duration:.25,overwrite:true})}}});
+ gsap.from('footer .wrap',{y:30,opacity:0,duration:.7,scrollTrigger:{trigger:'footer',start:'top 98%'}});
+ $$('#feat .card').forEach(c=>{c.onpointermove=e=>{if(e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;gsap.to(c,{rotateY:x*10,rotateX:-y*10,transformPerspective:700,duration:.3,ease:'power2.out'});gsap.to(c.querySelector('.ic'),{x:x*10,y:y*10,duration:.3})};c.onpointerleave=()=>{gsap.to(c,{rotateX:0,rotateY:0,duration:.6,ease:'elastic.out(1,.5)'});gsap.to(c.querySelector('.ic'),{x:0,y:0,duration:.4})}});
+}
+/* three.js */
+let glT=null,sy=0;addEventListener('scroll',()=>sy=scrollY);
+try{const cv=$('#gl'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);C.position.z=7;const G=new THREE.Group();S.add(G);
+ const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,3),new THREE.MeshStandardMaterial({color:0x7c3aed,roughness:.35,metalness:.2,emissive:0x2a1060})),wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,1),new THREE.MeshBasicMaterial({color:0xa56bff,wireframe:true,transparent:true,opacity:.55})),rg=new THREE.Mesh(new THREE.TorusGeometry(2.5,.012,8,160),new THREE.MeshBasicMaterial({color:0xe0b8ff})),rg2=rg.clone();rg.rotation.x=1.2;rg2.scale.setScalar(1.25);rg2.rotation.set(.4,.8,0);
+ const sat=new THREE.Mesh(new THREE.OctahedronGeometry(.14),new THREE.MeshBasicMaterial({color:0x5eead4}));const pg=new THREE.BufferGeometry(),n=260,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.28,b=Math.acos(2*Math.random()-1),r=2.8+Math.random()*2.2;pos.set([r*Math.sin(b)*Math.cos(a),r*Math.sin(b)*Math.sin(a),r*Math.cos(b)],i*3)}pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xc9a6ff,size:.035}));
+ G.add(core,wire,rg,rg2,pts,sat);S.add(new THREE.AmbientLight(0xffffff,.5));const L=new THREE.PointLight(0xc9a6ff,2.2,30);L.position.set(4,4,6);S.add(L);
+ glT=()=>{const l=!getComputedStyle(root).colorScheme.includes('dark');wire.material.color.set(l?0x7c3aed:0xa56bff);rg.material.color.set(l?0x6d28d9:0xe0b8ff);rg2.material.color.set(l?0x6d28d9:0xe0b8ff);pts.material.color.set(l?0x6d28d9:0xc9a6ff)};glT();
+ const size=()=>{const h=$('.hero'),w=h.clientWidth,hh=h.clientHeight||600;R.setSize(w,hh,false);C.aspect=w/hh;C.updateProjectionMatrix()};size();addEventListener('resize',size);let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ const clk=new THREE.Clock();(function f(){requestAnimationFrame(f);if(!$('#home').classList.contains('on')||sy>innerHeight*1.4)return;const t=clk.getElapsedTime(),m=innerWidth<860,k=Math.min(sy/innerHeight,1.4);
+ if(!rd){core.rotation.y=t*.25;wire.rotation.y=-t*.18;wire.rotation.x=t*.1;rg.rotation.z=t*.3;rg2.rotation.z=-t*.2;pts.rotation.y=t*.04;core.scale.setScalar(1+Math.sin(t*1.6)*.02+k*.3);sat.position.set(Math.cos(t*1.4)*2.5,Math.sin(t*1.4)*Math.cos(1.2)*2.5,Math.sin(t*1.4)*Math.sin(1.2)*2.5)}
+ G.position.set((m?0:2.6)-k*(m?0:2.2),(m?-2.6:0)+k*1.2,-k*2);G.scale.setScalar(m?.75:1);G.rotation.y+=(mx*.8+k*2-G.rotation.y)*.05;G.rotation.x+=(my*.5-G.rotation.x)*.05;R.render(S,C)})()}catch(e){console.warn('WebGL unavailable',e)}
+addEventListener('hashchange',route);route();
+</script></body></html>
+
+[executed on device: ABHI-laptop (85f787e5-2e6b-4a8a-a830-dc6f317faaf7)]
